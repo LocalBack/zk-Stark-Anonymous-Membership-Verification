@@ -1,0 +1,58 @@
+{
+  "schema_version": "compact-membership-cli-v1",
+  "benchmark_ready": false,
+  "notice": "baseline operational measurement report; not a benchmark claim",
+  "runs": [
+    {
+      "schema_version": "compact-membership-cli-v1",
+      "fixture": "canonical",
+      "command": "prove-and-verify",
+      "artifact_dir": "artifacts/manual_runs/canonical",
+      "overall_status": "success",
+      "proof_generation_success": true,
+      "verification_success": true,
+      "proof_bytes": 13173,
+      "proof_generation_ms": 4,
+      "verification_ms": 0,
+      "total_ms": 13,
+      "includes_compile_time": false,
+      "failure_stage": null,
+      "error_kind": null,
+      "notice": "first end-to-end proving path; not production soundness engineering; no performance claim"
+    },
+    {
+      "schema_version": "compact-membership-cli-v1",
+      "fixture": "fake-member-invalid",
+      "command": "prove-and-verify",
+      "artifact_dir": "artifacts/manual_runs/fake_member_invalid",
+      "overall_status": "failed",
+      "proof_generation_success": false,
+      "verification_success": null,
+      "proof_bytes": 0,
+      "proof_generation_ms": 0,
+      "verification_ms": null,
+      "total_ms": 0,
+      "includes_compile_time": false,
+      "failure_stage": "proof_generation",
+      "error_kind": "proving_failed",
+      "notice": "first end-to-end proving path; not production soundness engineering; no performance claim"
+    },
+    {
+      "schema_version": "compact-membership-cli-v1",
+      "fixture": "fake-member-wrong-root",
+      "command": "prove-and-verify",
+      "artifact_dir": "artifacts/manual_runs/fake_member_wrong_root",
+      "overall_status": "failed",
+      "proof_generation_success": true,
+      "verification_success": false,
+      "proof_bytes": 13173,
+      "proof_generation_ms": 4,
+      "verification_ms": 0,
+      "total_ms": 43,
+      "includes_compile_time": false,
+      "failure_stage": "verification",
+      "error_kind": "verification_rejected",
+      "notice": "first end-to-end proving path; not production soundness engineering; no performance claim"
+    }
+  ]
+}

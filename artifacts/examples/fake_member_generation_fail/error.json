@@ -1,0 +1,7 @@
+{
+  "schema_version": "compact-membership-cli-v1",
+  "fixture": "fake-member-invalid",
+  "stage": "proof_generation",
+  "kind": "proving_failed",
+  "message": "trace construction failed: public merkle_root does not match the witness-derived root"
+}

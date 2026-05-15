@@ -1,0 +1,7 @@
+{
+  "schema_version": "compact-membership-cli-v1",
+  "fixture": "canonical",
+  "success": true,
+  "status": "verified",
+  "error": null
+}

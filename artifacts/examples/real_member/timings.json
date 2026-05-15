@@ -1,0 +1,8 @@
+{
+  "schema_version": "compact-membership-cli-v1",
+  "proof_generation_ms": 6,
+  "verification_ms": 0,
+  "total_ms": 13,
+  "includes_compile_time": false,
+  "failure_stage": null
+}

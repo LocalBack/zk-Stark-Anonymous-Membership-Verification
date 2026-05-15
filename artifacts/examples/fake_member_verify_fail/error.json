@@ -1,0 +1,7 @@
+{
+  "schema_version": "compact-membership-cli-v1",
+  "fixture": "fake-member-wrong-root",
+  "stage": "verification",
+  "kind": "verification_rejected",
+  "message": "Winterfell verification failed: constraint evaluations over the out-of-domain frame are inconsistent"
+}

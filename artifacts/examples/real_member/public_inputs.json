@@ -1,0 +1,23 @@
+{
+  "schema_version": "compact-membership-cli-v1",
+  "fixture": "canonical",
+  "fixed_depth": 4,
+  "statement": {
+    "merkle_root": 2392710351262454814,
+    "epoch_id": 2026,
+    "action_tag": 17,
+    "challenge_nonce": 44001,
+    "statement_version": 1
+  },
+  "nullifier": 4153686996401448377,
+  "freshness_binding": 10937302333825716237,
+  "nullifier_input_commitment": 15659103649470083004,
+  "freshness_input_commitment": 783487649015934528,
+  "freshness_bind_mid_state": 15021771588913445069,
+  "freshness_bind_absorb_s1": 2392710351262454819,
+  "nullifier_bind_mid_state": 17651097203769443525,
+  "nullifier_bind_absorb_s1": 15659103649470083007,
+  "nullifier_bind_mid_h1": 6116343631736912568,
+  "nullifier_bind_mid_h2": 16167042196880431771,
+  "nullifier_bind_absorb_s2": 6116343631736912585
+}

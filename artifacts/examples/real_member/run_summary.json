@@ -1,0 +1,26 @@
+{
+  "schema_version": "compact-membership-cli-v1",
+  "command": "prove-and-verify",
+  "fixture": "canonical",
+  "artifact_dir": "artifacts/real_member",
+  "proof_file": "proof.bin",
+  "public_inputs_file": "public_inputs.json",
+  "verification_file": "verification.json",
+  "timings_file": "timings.json",
+  "run_summary_file": "run_summary.json",
+  "error_file": null,
+  "proof_bytes": 7307,
+  "proof_generation_success": true,
+  "verification_success": true,
+  "overall_status": "success",
+  "failure_stage": null,
+  "error_kind": null,
+  "error_message": null,
+  "statement_relations": [
+    "membership",
+    "nullifier",
+    "freshness"
+  ],
+  "benchmark_ready": false,
+  "notice": "first end-to-end proving path; not production soundness engineering; no performance claim"
+}

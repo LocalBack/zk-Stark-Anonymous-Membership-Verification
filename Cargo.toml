@@ -1,0 +1,299 @@
+[package]
+name = "zk-membership-stark"
+version = "0.1.0"
+edition = "2021"
+authors = ["Gorkem Kahya"]
+description = "Bootstrap repo for a custom zk-STARK anonymous membership verification system"
+license = "MIT"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+thiserror = "1"
+winterfell = "0.8"
+
+[dev-dependencies]
+tempfile = "3"
+
+[[test]]
+name = "test_config_loader"
+path = "tests/unit/test_config_loader.rs"
+
+[[test]]
+name = "test_trace_builder"
+path = "tests/unit/test_trace_builder.rs"
+
+[[test]]
+name = "test_air_constraints"
+path = "tests/unit/test_air_constraints.rs"
+
+[[test]]
+name = "test_winterfell_air"
+path = "tests/unit/test_winterfell_air.rs"
+
+[[test]]
+name = "test_boundary_assertions"
+path = "tests/unit/test_boundary_assertions.rs"
+
+[[test]]
+name = "test_transition_constraints"
+path = "tests/unit/test_transition_constraints.rs"
+
+[[test]]
+name = "test_prover_path"
+path = "tests/unit/test_prover_path.rs"
+
+[[test]]
+name = "test_verifier_path"
+path = "tests/unit/test_verifier_path.rs"
+
+[[test]]
+name = "test_nullifier_hardening"
+path = "tests/unit/test_nullifier_hardening.rs"
+
+[[test]]
+name = "test_freshness_hardening"
+path = "tests/unit/test_freshness_hardening.rs"
+
+[[test]]
+name = "test_freshness_deepening"
+path = "tests/unit/test_freshness_deepening.rs"
+
+[[test]]
+name = "test_freshness_inline_polynomial_step"
+path = "tests/unit/test_freshness_inline_polynomial_step.rs"
+
+[[test]]
+name = "test_relation_consistency"
+path = "tests/unit/test_relation_consistency.rs"
+
+[[test]]
+name = "test_poseidon_baseline"
+path = "tests/unit/test_poseidon_baseline.rs"
+
+[[test]]
+name = "test_merkle_relation"
+path = "tests/unit/test_merkle_relation.rs"
+
+[[test]]
+name = "test_merkle_parent_arithmetization"
+path = "tests/unit/test_merkle_parent_arithmetization.rs"
+
+[[test]]
+name = "test_parent_permutation_step"
+path = "tests/unit/test_parent_permutation_step.rs"
+
+[[test]]
+name = "test_parent_round0_constraints"
+path = "tests/unit/test_parent_round0_constraints.rs"
+
+[[test]]
+name = "test_parent_round0_sbox"
+path = "tests/unit/test_parent_round0_sbox.rs"
+
+[[test]]
+name = "test_parent_sbox_constraints"
+path = "tests/unit/test_parent_sbox_constraints.rs"
+
+[[test]]
+name = "test_parent_round0_mds"
+path = "tests/unit/test_parent_round0_mds.rs"
+
+[[test]]
+name = "test_parent_mds_constraints"
+path = "tests/unit/test_parent_mds_constraints.rs"
+
+[[test]]
+name = "test_parent_round1_pre_sbox"
+path = "tests/unit/test_parent_round1_pre_sbox.rs"
+
+[[test]]
+name = "test_parent_round1_constraints"
+path = "tests/unit/test_parent_round1_constraints.rs"
+
+[[test]]
+name = "test_merkle_ordering_constraints"
+path = "tests/unit/test_merkle_ordering_constraints.rs"
+
+[[test]]
+name = "test_nullifier_relation"
+path = "tests/unit/test_nullifier_relation.rs"
+
+[[test]]
+name = "test_freshness_relation"
+path = "tests/unit/test_freshness_relation.rs"
+
+[[test]]
+name = "test_repo_structure"
+path = "tests/integration/test_repo_structure.rs"
+
+[[test]]
+name = "test_smoke_integration"
+path = "tests/integration/test_smoke_integration.rs"
+
+[[test]]
+name = "test_requirements_baseline"
+path = "tests/integration/test_requirements_baseline.rs"
+
+[[test]]
+name = "test_crypto_architecture_baseline"
+path = "tests/integration/test_crypto_architecture_baseline.rs"
+
+[[test]]
+name = "test_internal_tamper"
+path = "tests/unit/test_internal_tamper.rs"
+
+[[test]]
+name = "test_commitment_anchoring"
+path = "tests/unit/test_commitment_anchoring.rs"
+
+[[test]]
+name = "test_nullifier_bind_mid_state"
+path = "tests/unit/test_nullifier_bind_mid_state.rs"
+
+[[test]]
+name = "test_nullifier_bind_absorb_s1"
+path = "tests/unit/test_nullifier_bind_absorb_s1.rs"
+
+[[test]]
+name = "test_nullifier_lane_exposure"
+path = "tests/unit/test_nullifier_lane_exposure.rs"
+
+[[test]]
+name = "test_nullifier_second_absorption"
+path = "tests/unit/test_nullifier_second_absorption.rs"
+
+[[test]]
+name = "test_nullifier_second_stage_constraints"
+path = "tests/unit/test_nullifier_second_stage_constraints.rs"
+
+[[test]]
+name = "test_leaf_perm_mds"
+path = "tests/unit/test_leaf_perm_mds.rs"
+
+[[test]]
+name = "test_leaf_round1_step"
+path = "tests/unit/test_leaf_round1_step.rs"
+
+[[test]]
+name = "test_leaf_round1_constraints"
+path = "tests/unit/test_leaf_round1_constraints.rs"
+
+[[test]]
+name = "test_air_trace_baseline"
+path = "tests/integration/test_air_trace_baseline.rs"
+
+[[test]]
+name = "test_trace_execution_skeleton"
+path = "tests/integration/test_trace_execution_skeleton.rs"
+
+[[test]]
+name = "test_winterfell_air_wiring"
+path = "tests/integration/test_winterfell_air_wiring.rs"
+
+[[test]]
+name = "test_real_hash_relation_flow"
+path = "tests/integration/test_real_hash_relation_flow.rs"
+
+[[test]]
+name = "test_air_trace_consistency"
+path = "tests/integration/test_air_trace_consistency.rs"
+
+[[test]]
+name = "test_compact_membership_air_flow"
+path = "tests/integration/test_compact_membership_air_flow.rs"
+
+[[test]]
+name = "test_end_to_end_proof_flow"
+path = "tests/integration/test_end_to_end_proof_flow.rs"
+
+[[test]]
+name = "test_invalid_public_binding_failures"
+path = "tests/integration/test_invalid_public_binding_failures.rs"
+
+[[test]]
+name = "test_soundness_maturity_path"
+path = "tests/integration/test_soundness_maturity_path.rs"
+
+[[test]]
+name = "test_freshness_path_deepening"
+path = "tests/integration/test_freshness_path_deepening.rs"
+
+[[test]]
+name = "test_nullifier_second_stage_deepening"
+path = "tests/integration/test_nullifier_second_stage_deepening.rs"
+
+[[test]]
+name = "test_leaf_round1_expansion"
+path = "tests/integration/test_leaf_round1_expansion.rs"
+
+[[test]]
+name = "test_parent_permutation_expansion"
+path = "tests/integration/test_parent_permutation_expansion.rs"
+
+[[test]]
+name = "test_parent_round0_sbox_expansion"
+path = "tests/integration/test_parent_round0_sbox_expansion.rs"
+
+[[test]]
+name = "test_parent_round0_mds_expansion"
+path = "tests/integration/test_parent_round0_mds_expansion.rs"
+
+[[test]]
+name = "test_parent_round1_expansion"
+path = "tests/integration/test_parent_round1_expansion.rs"
+
+[[test]]
+name = "test_merkle_semantic_repair"
+path = "tests/integration/test_merkle_semantic_repair.rs"
+
+[[test]]
+name = "test_cli_proof_runner"
+path = "tests/integration/test_cli_proof_runner.rs"
+
+[[test]]
+name = "test_cli_verify_runner"
+path = "tests/integration/test_cli_verify_runner.rs"
+
+[[test]]
+name = "test_cli_real_member_flow"
+path = "tests/integration/test_cli_real_member_flow.rs"
+
+[[test]]
+name = "test_cli_fake_member_flow"
+path = "tests/integration/test_cli_fake_member_flow.rs"
+
+[[test]]
+name = "test_cli_artifact_consistency"
+path = "tests/integration/test_cli_artifact_consistency.rs"
+
+[[test]]
+name = "test_cli_report_runner"
+path = "tests/integration/test_cli_report_runner.rs"
+
+[[test]]
+name = "test_cli_report_compare"
+path = "tests/integration/test_cli_report_compare.rs"
+
+[[test]]
+name = "test_cli_report_consistency"
+path = "tests/integration/test_cli_report_consistency.rs"
+
+[[test]]
+name = "test_cli_repeat_runner"
+path = "tests/integration/test_cli_repeat_runner.rs"
+
+[[test]]
+name = "test_cli_repeat_aggregate"
+path = "tests/integration/test_cli_repeat_aggregate.rs"
+
+[[test]]
+name = "test_semantic_audit_artifacts"
+path = "tests/integration/test_semantic_audit_artifacts.rs"
+
+[profile.dev]
+opt-level = 0
+
+[profile.release]
+opt-level = 3

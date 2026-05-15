@@ -1,0 +1,26 @@
+{
+  "schema_version": "compact-membership-cli-v1",
+  "command": "prove-and-verify",
+  "fixture": "fake-member-wrong-root",
+  "artifact_dir": "artifacts/fake_member_verify_fail",
+  "proof_file": "proof.bin",
+  "public_inputs_file": "public_inputs.json",
+  "verification_file": "verification.json",
+  "timings_file": "timings.json",
+  "run_summary_file": "run_summary.json",
+  "error_file": "error.json",
+  "proof_bytes": 7307,
+  "proof_generation_success": true,
+  "verification_success": false,
+  "overall_status": "failed",
+  "failure_stage": "verification",
+  "error_kind": "verification_rejected",
+  "error_message": "Winterfell verification failed: constraint evaluations over the out-of-domain frame are inconsistent",
+  "statement_relations": [
+    "membership",
+    "nullifier",
+    "freshness"
+  ],
+  "benchmark_ready": false,
+  "notice": "first end-to-end proving path; not production soundness engineering; no performance claim"
+}
