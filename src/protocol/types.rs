@@ -2,6 +2,7 @@ use crate::air::{AirPublicInputs, CompactMembershipAir};
 use crate::field::GoldilocksElement;
 use crate::trace::PublicInputs;
 use serde::{Deserialize, Serialize};
+use std::time::Duration;
 
 pub const ARTIFACT_SCHEMA_VERSION: &str = "compact-membership-cli-v1";
 pub const CANONICAL_FIXTURE: &str = "canonical";
@@ -182,21 +183,45 @@ pub struct TimingsArtifact {
     pub proof_generation_ms: Option<u64>,
     pub verification_ms: Option<u64>,
     pub total_ms: u64,
+    #[serde(default)]
+    pub proof_generation_us: Option<u128>,
+    #[serde(default)]
+    pub proof_generation_ns: Option<u128>,
+    #[serde(default)]
+    pub verification_us: Option<u128>,
+    #[serde(default)]
+    pub verification_ns: Option<u128>,
+    #[serde(default)]
+    pub total_us: Option<u128>,
+    #[serde(default)]
+    pub total_ns: Option<u128>,
+    #[serde(default)]
+    pub timer_resolution_note: Option<String>,
     pub includes_compile_time: bool,
     pub failure_stage: Option<String>,
 }
 
 impl TimingsArtifact {
     pub fn new(
-        proof_generation_ms: Option<u64>,
-        verification_ms: Option<u64>,
-        total_ms: u64,
+        proof_generation: Option<Duration>,
+        verification: Option<Duration>,
+        total: Duration,
     ) -> Self {
         Self {
             schema_version: ARTIFACT_SCHEMA_VERSION.to_owned(),
-            proof_generation_ms,
-            verification_ms,
-            total_ms,
+            proof_generation_ms: proof_generation.map(duration_ms),
+            verification_ms: verification.map(duration_ms),
+            total_ms: duration_ms(total),
+            proof_generation_us: proof_generation.map(|duration| duration.as_micros()),
+            proof_generation_ns: proof_generation.map(|duration| duration.as_nanos()),
+            verification_us: verification.map(|duration| duration.as_micros()),
+            verification_ns: verification.map(|duration| duration.as_nanos()),
+            total_us: Some(total.as_micros()),
+            total_ns: Some(total.as_nanos()),
+            timer_resolution_note: Some(
+                "Durations use std::time::Instant; reported precision does not imply timer accuracy."
+                    .to_owned(),
+            ),
             includes_compile_time: false,
             failure_stage: None,
         }
@@ -206,6 +231,10 @@ impl TimingsArtifact {
         self.failure_stage = Some(failure_stage.to_owned());
         self
     }
+}
+
+fn duration_ms(duration: Duration) -> u64 {
+    duration.as_millis().try_into().unwrap_or(u64::MAX)
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -218,6 +247,8 @@ pub struct RunSummaryArtifact {
     pub public_inputs_file: String,
     pub verification_file: Option<String>,
     pub timings_file: String,
+    #[serde(default)]
+    pub environment_file: Option<String>,
     pub run_summary_file: String,
     pub error_file: Option<String>,
     pub proof_bytes: u64,
@@ -310,6 +341,7 @@ impl RunSummaryArtifact {
             public_inputs_file: "public_inputs.json".to_owned(),
             verification_file: verification_file.map(str::to_owned),
             timings_file: "timings.json".to_owned(),
+            environment_file: Some("environment.json".to_owned()),
             run_summary_file: "run_summary.json".to_owned(),
             error_file: error_kind.map(|_| "error.json".to_owned()),
             proof_bytes,

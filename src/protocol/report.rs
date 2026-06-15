@@ -21,6 +21,18 @@ pub struct ReportRunRecord {
     pub proof_generation_ms: Option<u64>,
     pub verification_ms: Option<u64>,
     pub total_ms: u64,
+    #[serde(default)]
+    pub proof_generation_us: Option<u128>,
+    #[serde(default)]
+    pub proof_generation_ns: Option<u128>,
+    #[serde(default)]
+    pub verification_us: Option<u128>,
+    #[serde(default)]
+    pub verification_ns: Option<u128>,
+    #[serde(default)]
+    pub total_us: Option<u128>,
+    #[serde(default)]
+    pub total_ns: Option<u128>,
     pub includes_compile_time: bool,
     pub failure_stage: Option<String>,
     pub error_kind: Option<String>,
@@ -68,6 +80,12 @@ pub fn load_run_report(artifact_dir: &Path) -> Result<ReportRunRecord, ReportErr
         proof_generation_ms: timings.proof_generation_ms,
         verification_ms: timings.verification_ms,
         total_ms: timings.total_ms,
+        proof_generation_us: timings.proof_generation_us,
+        proof_generation_ns: timings.proof_generation_ns,
+        verification_us: timings.verification_us,
+        verification_ns: timings.verification_ns,
+        total_us: timings.total_us,
+        total_ns: timings.total_ns,
         includes_compile_time: timings.includes_compile_time,
         failure_stage: summary.failure_stage,
         error_kind: summary.error_kind,
@@ -96,6 +114,12 @@ pub fn render_single_run(record: &ReportRunRecord) -> String {
             "proof_generation_ms: {}\n",
             "verification_ms: {}\n",
             "total_ms: {}\n",
+            "proof_generation_us: {}\n",
+            "proof_generation_ns: {}\n",
+            "verification_us: {}\n",
+            "verification_ns: {}\n",
+            "total_us: {}\n",
+            "total_ns: {}\n",
             "includes_compile_time: {}\n",
             "failure_stage: {}\n",
             "error_kind: {}\n",
@@ -113,6 +137,12 @@ pub fn render_single_run(record: &ReportRunRecord) -> String {
         fmt_u64(record.proof_generation_ms),
         fmt_u64(record.verification_ms),
         record.total_ms,
+        fmt_u128(record.proof_generation_us),
+        fmt_u128(record.proof_generation_ns),
+        fmt_u128(record.verification_us),
+        fmt_u128(record.verification_ns),
+        fmt_u128(record.total_us),
+        fmt_u128(record.total_ns),
         record.includes_compile_time,
         fmt_str(record.failure_stage.as_deref()),
         fmt_str(record.error_kind.as_deref()),
@@ -122,11 +152,11 @@ pub fn render_single_run(record: &ReportRunRecord) -> String {
 
 pub fn render_comparison(records: &[ReportRunRecord]) -> String {
     let mut output = String::from(
-        "fixture | overall_status | proof_generation_success | verification_success | proof_bytes | proof_generation_ms | verification_ms | total_ms | failure_stage | artifact_dir\n",
+        "fixture | overall_status | proof_generation_success | verification_success | proof_bytes | proof_generation_ms | verification_ms | total_ms | proof_generation_us | verification_us | total_us | proof_generation_ns | verification_ns | total_ns | failure_stage | artifact_dir\n",
     );
     for record in records {
         output.push_str(&format!(
-            "{} | {} | {} | {} | {} | {} | {} | {} | {} | {}\n",
+            "{} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {}\n",
             record.fixture,
             record.overall_status,
             fmt_bool(record.proof_generation_success),
@@ -135,6 +165,12 @@ pub fn render_comparison(records: &[ReportRunRecord]) -> String {
             fmt_u64(record.proof_generation_ms),
             fmt_u64(record.verification_ms),
             record.total_ms,
+            fmt_u128(record.proof_generation_us),
+            fmt_u128(record.verification_us),
+            fmt_u128(record.total_us),
+            fmt_u128(record.proof_generation_ns),
+            fmt_u128(record.verification_ns),
+            fmt_u128(record.total_ns),
             fmt_str(record.failure_stage.as_deref()),
             record.artifact_dir,
         ));
@@ -226,6 +262,9 @@ fn validate_expected_files(
 ) -> Result<(), ReportError> {
     require_file(artifact_dir, &summary.run_summary_file)?;
     require_file(artifact_dir, &summary.timings_file)?;
+    if let Some(file) = &summary.environment_file {
+        require_file(artifact_dir, file)?;
+    }
 
     if summary.proof_generation_success == Some(true) {
         let proof_path = artifact_dir.join(&summary.proof_file);
@@ -337,6 +376,12 @@ fn fmt_bool(value: Option<bool>) -> &'static str {
 
 fn fmt_u64(value: Option<u64>) -> String {
     value.map_or_else(|| "n/a".to_owned(), |value| value.to_string())
+}
+
+fn fmt_u128(value: Option<u128>) -> String {
+    value
+        .map(|value| value.to_string())
+        .unwrap_or_else(|| "n/a".to_owned())
 }
 
 fn fmt_str(value: Option<&str>) -> &str {

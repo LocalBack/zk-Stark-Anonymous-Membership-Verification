@@ -31,6 +31,30 @@ pub struct RepeatAggregate {
     pub total_ms_max: Option<u64>,
     pub total_ms_avg: Option<f64>,
     pub total_ms_median: Option<f64>,
+    pub proof_generation_us_min: Option<u128>,
+    pub proof_generation_us_max: Option<u128>,
+    pub proof_generation_us_avg: Option<f64>,
+    pub proof_generation_us_median: Option<f64>,
+    pub verification_us_min: Option<u128>,
+    pub verification_us_max: Option<u128>,
+    pub verification_us_avg: Option<f64>,
+    pub verification_us_median: Option<f64>,
+    pub total_us_min: Option<u128>,
+    pub total_us_max: Option<u128>,
+    pub total_us_avg: Option<f64>,
+    pub total_us_median: Option<f64>,
+    pub proof_generation_ns_min: Option<u128>,
+    pub proof_generation_ns_max: Option<u128>,
+    pub proof_generation_ns_avg: Option<f64>,
+    pub proof_generation_ns_median: Option<f64>,
+    pub verification_ns_min: Option<u128>,
+    pub verification_ns_max: Option<u128>,
+    pub verification_ns_avg: Option<f64>,
+    pub verification_ns_median: Option<f64>,
+    pub total_ns_min: Option<u128>,
+    pub total_ns_max: Option<u128>,
+    pub total_ns_avg: Option<f64>,
+    pub total_ns_median: Option<f64>,
     pub proof_bytes_min: Option<u64>,
     pub proof_bytes_max: Option<u64>,
     pub proof_bytes_avg: Option<f64>,
@@ -63,6 +87,30 @@ impl RepeatAggregate {
             .iter()
             .map(|run| run.total_ms)
             .collect::<Vec<_>>();
+        let proof_generation_us = run_results
+            .iter()
+            .filter_map(|run| run.proof_generation_us)
+            .collect::<Vec<_>>();
+        let verification_us = run_results
+            .iter()
+            .filter_map(|run| run.verification_us)
+            .collect::<Vec<_>>();
+        let total_us = run_results
+            .iter()
+            .filter_map(|run| run.total_us)
+            .collect::<Vec<_>>();
+        let proof_generation_ns = run_results
+            .iter()
+            .filter_map(|run| run.proof_generation_ns)
+            .collect::<Vec<_>>();
+        let verification_ns = run_results
+            .iter()
+            .filter_map(|run| run.verification_ns)
+            .collect::<Vec<_>>();
+        let total_ns = run_results
+            .iter()
+            .filter_map(|run| run.total_ns)
+            .collect::<Vec<_>>();
         let proof_bytes = run_results
             .iter()
             .map(|run| run.proof_bytes)
@@ -89,6 +137,30 @@ impl RepeatAggregate {
             total_ms_max: max(&total),
             total_ms_avg: avg(&total),
             total_ms_median: median(&total),
+            proof_generation_us_min: min_u128(&proof_generation_us),
+            proof_generation_us_max: max_u128(&proof_generation_us),
+            proof_generation_us_avg: avg_u128(&proof_generation_us),
+            proof_generation_us_median: median_u128(&proof_generation_us),
+            verification_us_min: min_u128(&verification_us),
+            verification_us_max: max_u128(&verification_us),
+            verification_us_avg: avg_u128(&verification_us),
+            verification_us_median: median_u128(&verification_us),
+            total_us_min: min_u128(&total_us),
+            total_us_max: max_u128(&total_us),
+            total_us_avg: avg_u128(&total_us),
+            total_us_median: median_u128(&total_us),
+            proof_generation_ns_min: min_u128(&proof_generation_ns),
+            proof_generation_ns_max: max_u128(&proof_generation_ns),
+            proof_generation_ns_avg: avg_u128(&proof_generation_ns),
+            proof_generation_ns_median: median_u128(&proof_generation_ns),
+            verification_ns_min: min_u128(&verification_ns),
+            verification_ns_max: max_u128(&verification_ns),
+            verification_ns_avg: avg_u128(&verification_ns),
+            verification_ns_median: median_u128(&verification_ns),
+            total_ns_min: min_u128(&total_ns),
+            total_ns_max: max_u128(&total_ns),
+            total_ns_avg: avg_u128(&total_ns),
+            total_ns_median: median_u128(&total_ns),
             proof_bytes_min: min(&proof_bytes),
             proof_bytes_max: max(&proof_bytes),
             proof_bytes_avg: avg(&proof_bytes),
@@ -124,6 +196,37 @@ fn avg(values: &[u64]) -> Option<f64> {
 }
 
 fn median(values: &[u64]) -> Option<f64> {
+    if values.is_empty() {
+        return None;
+    }
+
+    let mut sorted = values.to_vec();
+    sorted.sort_unstable();
+    let mid = sorted.len() / 2;
+    if sorted.len() % 2 == 0 {
+        Some((sorted[mid - 1] as f64 + sorted[mid] as f64) / 2.0)
+    } else {
+        Some(sorted[mid] as f64)
+    }
+}
+
+fn min_u128(values: &[u128]) -> Option<u128> {
+    values.iter().copied().min()
+}
+
+fn max_u128(values: &[u128]) -> Option<u128> {
+    values.iter().copied().max()
+}
+
+fn avg_u128(values: &[u128]) -> Option<f64> {
+    if values.is_empty() {
+        None
+    } else {
+        Some(values.iter().sum::<u128>() as f64 / values.len() as f64)
+    }
+}
+
+fn median_u128(values: &[u128]) -> Option<f64> {
     if values.is_empty() {
         return None;
     }

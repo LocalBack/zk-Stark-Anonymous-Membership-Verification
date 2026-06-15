@@ -1,9 +1,10 @@
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use winterfell::StarkProof;
+use zk_membership_stark::protocol::environment::write_environment;
 use zk_membership_stark::protocol::repeat::{write_aggregate, RepeatAggregate};
 use zk_membership_stark::protocol::report::{
     load_reports, load_run_report, render_comparison, render_single_run, write_consolidated_json,
@@ -55,6 +56,7 @@ fn repeat(config: &RepeatCliConfig) -> Result<(), CliError> {
         ));
     }
     fs::create_dir_all(&config.output_dir)?;
+    write_environment_best_effort(&config.output_dir);
 
     let mut records = Vec::with_capacity(config.runs);
     for idx in 1..=config.runs {
@@ -113,6 +115,7 @@ fn report(config: &ReportCliConfig) -> Result<(), CliError> {
 fn prove(config: &CliConfig) -> Result<(), CliError> {
     ensure_supported_fixture(&config.fixture)?;
     fs::create_dir_all(&config.output_dir)?;
+    write_environment_best_effort(&config.output_dir);
 
     let total_start = Instant::now();
     let prove_start = Instant::now();
@@ -120,19 +123,19 @@ fn prove(config: &CliConfig) -> Result<(), CliError> {
         match CompactMembershipProver::prove_fixture(&generation_fixture(&config.fixture)) {
             Ok(artifact) => artifact,
             Err(error) => {
-                let proof_ms = duration_ms(prove_start.elapsed());
+                let proof_duration = prove_start.elapsed();
                 write_generation_failure(
                     &config.output_dir,
                     "prove",
                     &config.fixture,
-                    proof_ms,
-                    duration_ms(total_start.elapsed()),
+                    proof_duration,
+                    total_start.elapsed(),
                     error,
                 )?;
                 return Err(CliError::GeneratedFailureArtifact);
             }
         };
-    let proof_ms = duration_ms(prove_start.elapsed());
+    let proof_duration = prove_start.elapsed();
 
     let proof_bytes = artifact.proof.to_bytes();
     let public_inputs = artifact_public_inputs(&config.fixture, &artifact.public_inputs);
@@ -140,7 +143,7 @@ fn prove(config: &CliConfig) -> Result<(), CliError> {
     write_public_inputs(&config.output_dir, &public_inputs, &config.fixture)?;
     write_json(
         &config.output_dir.join("timings.json"),
-        &TimingsArtifact::new(Some(proof_ms), None, duration_ms(total_start.elapsed())),
+        &TimingsArtifact::new(Some(proof_duration), None, total_start.elapsed()),
     )?;
     write_success_summary(
         &config.output_dir,
@@ -162,6 +165,7 @@ fn prove(config: &CliConfig) -> Result<(), CliError> {
 fn verify(config: &CliConfig) -> Result<VerificationArtifact, CliError> {
     ensure_supported_fixture(&config.fixture)?;
     fs::create_dir_all(&config.output_dir)?;
+    write_environment_best_effort(&config.output_dir);
 
     let total_start = Instant::now();
     let proof = read_proof(&config.input_dir)?;
@@ -172,7 +176,7 @@ fn verify(config: &CliConfig) -> Result<VerificationArtifact, CliError> {
         Ok(()) => VerificationArtifact::verified(&config.fixture),
         Err(error) => VerificationArtifact::rejected(&config.fixture, error.to_string()),
     };
-    let verify_ms = duration_ms(verify_start.elapsed());
+    let verify_duration = verify_start.elapsed();
 
     write_json(&config.output_dir.join("verification.json"), &verification)?;
 
@@ -181,7 +185,7 @@ fn verify(config: &CliConfig) -> Result<VerificationArtifact, CliError> {
     if verification.success {
         write_json(
             &config.output_dir.join("timings.json"),
-            &TimingsArtifact::new(None, Some(verify_ms), duration_ms(total_start.elapsed())),
+            &TimingsArtifact::new(None, Some(verify_duration), total_start.elapsed()),
         )?;
         write_success_summary(
             &config.output_dir,
@@ -207,7 +211,7 @@ fn verify(config: &CliConfig) -> Result<VerificationArtifact, CliError> {
         write_error(&config.output_dir, &error)?;
         write_json(
             &config.output_dir.join("timings.json"),
-            &TimingsArtifact::new(None, Some(verify_ms), duration_ms(total_start.elapsed()))
+            &TimingsArtifact::new(None, Some(verify_duration), total_start.elapsed())
                 .with_failure_stage("verification"),
         )?;
         write_failed_summary(
@@ -233,6 +237,7 @@ fn verify(config: &CliConfig) -> Result<VerificationArtifact, CliError> {
 fn prove_and_verify(config: &CliConfig) -> Result<(), CliError> {
     ensure_supported_fixture(&config.fixture)?;
     fs::create_dir_all(&config.output_dir)?;
+    write_environment_best_effort(&config.output_dir);
 
     let total_start = Instant::now();
     let prove_start = Instant::now();
@@ -240,19 +245,19 @@ fn prove_and_verify(config: &CliConfig) -> Result<(), CliError> {
         match CompactMembershipProver::prove_fixture(&generation_fixture(&config.fixture)) {
             Ok(artifact) => artifact,
             Err(error) => {
-                let proof_ms = duration_ms(prove_start.elapsed());
+                let proof_duration = prove_start.elapsed();
                 write_generation_failure(
                     &config.output_dir,
                     "prove-and-verify",
                     &config.fixture,
-                    proof_ms,
-                    duration_ms(total_start.elapsed()),
+                    proof_duration,
+                    total_start.elapsed(),
                     error,
                 )?;
                 return Err(CliError::GeneratedFailureArtifact);
             }
         };
-    let proof_ms = duration_ms(prove_start.elapsed());
+    let proof_duration = prove_start.elapsed();
 
     let proof_bytes = artifact.proof.to_bytes();
     let public_inputs = artifact_public_inputs(&config.fixture, &artifact.public_inputs);
@@ -268,7 +273,7 @@ fn prove_and_verify(config: &CliConfig) -> Result<(), CliError> {
         Ok(()) => VerificationArtifact::verified(&config.fixture),
         Err(error) => VerificationArtifact::rejected(&config.fixture, error.to_string()),
     };
-    let verify_ms = duration_ms(verify_start.elapsed());
+    let verify_duration = verify_start.elapsed();
 
     write_json(&config.output_dir.join("verification.json"), &verification)?;
 
@@ -276,9 +281,9 @@ fn prove_and_verify(config: &CliConfig) -> Result<(), CliError> {
         write_json(
             &config.output_dir.join("timings.json"),
             &TimingsArtifact::new(
-                Some(proof_ms),
-                Some(verify_ms),
-                duration_ms(total_start.elapsed()),
+                Some(proof_duration),
+                Some(verify_duration),
+                total_start.elapsed(),
             ),
         )?;
         write_success_summary(
@@ -306,9 +311,9 @@ fn prove_and_verify(config: &CliConfig) -> Result<(), CliError> {
         write_json(
             &config.output_dir.join("timings.json"),
             &TimingsArtifact::new(
-                Some(proof_ms),
-                Some(verify_ms),
-                duration_ms(total_start.elapsed()),
+                Some(proof_duration),
+                Some(verify_duration),
+                total_start.elapsed(),
             )
             .with_failure_stage("verification"),
         )?;
@@ -659,8 +664,8 @@ fn write_generation_failure(
     output_dir: &Path,
     command: &str,
     fixture: &str,
-    proof_ms: u64,
-    total_ms: u64,
+    proof_duration: std::time::Duration,
+    total_duration: std::time::Duration,
     error: zk_membership_stark::prover::CompactProverError,
 ) -> Result<(), CliError> {
     let error = ErrorArtifact::new(
@@ -672,7 +677,7 @@ fn write_generation_failure(
     write_error(output_dir, &error)?;
     write_json(
         &output_dir.join("timings.json"),
-        &TimingsArtifact::new(Some(proof_ms), None, total_ms)
+        &TimingsArtifact::new(Some(proof_duration), None, total_duration)
             .with_failure_stage("proof_generation"),
     )?;
     write_failed_summary(
@@ -698,8 +703,10 @@ fn write_json<T: serde::Serialize>(path: &Path, value: &T) -> Result<(), CliErro
     Ok(())
 }
 
-fn duration_ms(duration: Duration) -> u64 {
-    duration.as_millis().try_into().unwrap_or(u64::MAX)
+fn write_environment_best_effort(output_dir: &Path) {
+    if let Err(error) = write_environment(&output_dir.join("environment.json")) {
+        eprintln!("warning: failed to write environment metadata: {error}");
+    }
 }
 
 fn usage() -> String {
